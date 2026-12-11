@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>몽실이 0~6개월 육아 로드맵</title>
+<style>
+  :root {
+    --bg: #faf7f2; --card: #ffffff; --ink: #2b2b2b; --sub: #6b6b6b; --line: #e8e2d8;
+    --accent: #3d5a80; --now: #fff4dc; --nowLine: #e8a33a; --tip: #f2f7f1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17181b; --card: #212328; --ink: #ececec; --sub: #a3a3a3; --line: #33363d;
+      --accent: #8fb3e0; --now: #33291a; --nowLine: #e8a33a; --tip: #1e2a22;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  header { padding: 18px 16px 10px; }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  .today { font-size: 14px; color: var(--sub); }
+  .today b { color: var(--ink); }
+  nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; padding: 8px 12px;
+    background: var(--bg); border-bottom: 1px solid var(--line); }
+  nav button { flex: 1; padding: 9px 0; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--card); color: var(--ink); font-size: 14px; cursor: pointer; }
+  nav button.on { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  main { padding: 12px; max-width: 760px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px; margin-bottom: 12px; }
+  .card.now { background: var(--now); border: 2px solid var(--nowLine); }
+  .card h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .range { font-size: 13px; color: var(--sub); margin: 2px 0 10px; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--nowLine);
+    color: #fff; font-weight: 600; }
+  .row { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; }
+  .tag { flex: none; font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+    color: #fff; min-width: 54px; text-align: center; margin-top: 2px; }
+  .tips { background: var(--tip); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .tips strong { display: block; font-size: 13px; margin-bottom: 4px; }
+  .tips li { margin: 2px 0; }
+  ul { margin: 0; padding-left: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .chip.on { color: #fff; border-color: transparent; font-weight: 600; }
+  .ev { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ev:last-child { border-bottom: 0; }
+  .ev input { width: 20px; height: 20px; margin-top: 3px; flex: none; }
+  .ev .name { font-weight: 600; }
+  .ev .meta { font-size: 13px; color: var(--sub); }
+  .st { font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 6px; margin-left: 6px; }
+  .st.doing { background: #e8a33a; color: #fff; }
+  .st.soon { background: #3d5a80; color: #fff; }
+  .st.late { background: #d64545; color: #fff; }
+  .st.done { background: #2e9e5b; color: #fff; }
+  .note { font-size: 13px; color: var(--sub); }
+  .note a { color: var(--accent); }
+  .muted { color: var(--sub); font-size: 13px; }
+  .gl { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .gl:last-child { border-bottom: 0; }
+  .gl .gname { font-weight: 600; font-size: 14px; }
+  .gl .gname .warn { font-size: 11px; color: #fff; background: #d64545; border-radius: 5px;
+    padding: 1px 6px; margin-left: 6px; }
+  .track { position: relative; height: 12px; background: var(--line); border-radius: 6px; margin: 5px 0 3px; }
+  .bar { position: absolute; top: 0; height: 12px; border-radius: 6px; }
+  .nowline { position: absolute; top: -3px; width: 2px; height: 18px; background: var(--nowLine); }
+  details.card { padding: 0; }
+  details.card summary { padding: 14px; font-weight: 600; font-size: 16px; cursor: pointer; list-style: none; }
+  details.card summary::after { content: "▾"; float: right; color: var(--sub); }
+  details.card[open] summary::after { content: "▴"; }
+  details.card .gbody { padding: 0 14px 14px; }
+  .gbody p { margin: 0 0 8px; color: var(--sub); font-size: 14px; }
+  .gbody h3 { font-size: 14px; margin: 12px 0 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0 8px; }
+  th, td { border: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); }
+  .scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); }
+</style>
+</head>
+<body>
+<header>
+  <h1>몽실이 0~6개월 육아 로드맵</h1>
+  <div class="today" id="today"></div>
+</header>
+<nav>
+  <button data-view="roadmap">시기별</button>
+  <button data-view="category">분류별</button>
+  <button data-view="schedule">검진·접종</button>
+  <button data-view="guide">가이드</button>
+</nav>
+<main id="app"></main>
+
+<script>
+/* ===== DATA (edit here only) ===== */
+const BIRTH = [2026, 10, 12];
+
+const CATS = {
+  feed:    { label: "수유",     color: "#e8913a" },
+  sleep:   { label: "수면",     color: "#5b6bd6" },
+  tummy:   { label: "터미타임", color: "#22a39a" },
+  dev:     { label: "발달",     color: "#8e6bc9" },
+  play:    { label: "놀이",     color: "#e0698f" },
+  health:  { label: "건강·위생", color: "#3e8ed0" },
+  safety:  { label: "안전",     color: "#d64545" },
+  admin:   { label: "행정·지원", color: "#7a8794" },
+  checkup: { label: "검진",     color: "#2e9e5b" },
+  vaccine: { label: "접종",     color: "#b7791f" },
+  gear:    { label: "용품",     color: "#9c6b3c" }
+};
+
+// Period boundaries use day offsets from birth (inclusive start, exclusive end).
+const PERIODS = [
+  { label: "0~2주", start: 0, end: 14, items: [
+    ["feed", "1회 60~90ml, 하루 8~12회(2~3시간 간격). 소량에서 서서히 늘리기"],
+    ["feed", "배고픔 신호(입 오물오물, 손 빨기, 고개 돌려 찾기)에 맞춰 먹이기. 울기 전이 가장 좋음"],
+    ["sleep", "하루 16~17시간, 2~4시간마다 깸. 낮밤 구분은 아직 없음"],
+    ["sleep", "항상 등 대고 재우기. 단단한 매트에 베개·이불·범퍼 없이"],
+    ["tummy", "배꼽 떨어지기 전엔 보호자 가슴 위에 엎드리기 1~2분, 하루 2~3회"],
+    ["dev", "20~30cm 거리 얼굴 응시, 큰 소리에 깜짝 놀람(모로 반사)"],
+    ["play", "피부 맞닿기, 눈 맞추며 말 걸기, 흑백 카드 20~30cm 앞에 보여주기"],
+    ["health", "배꼽은 1~2주 안에 떨어짐. 건조하게 유지, 진물·붉어짐·냄새 나면 진료"],
+    ["health", "목욕: 배꼽 떨어지기 전엔 부분 목욕, 물 38℃ 안팎, 10분 이내"],
+    ["health", "황달이 배·다리까지 번지거나 2주 넘게 지속되면 진료"],
+    ["safety", "생후 3개월 미만은 38.0℃ 이상이면 바로 진료(밤이면 응급실)"],
+    ["admin", "출생신고: 출생일로부터 1개월 이내"],
+    ["admin", "부모급여·아동수당·첫만남이용권: 출생 후 60일 이내 신청해야 출생월부터 받음(정부24·주민센터)"]
+  ], tips: [
+    "분유포트 물 끓이기 전, 38℃ 물 1~2회분을 소독한 보온병에 빼두기",
+    "수유·기저귀를 앱에 기록해 두고 검진 때 그대로 보여주기",
+    "부부가 3~4시간씩 교대로 자는 당번제 정하기"
+  ]},
+  { label: "3~4주", start: 14, end: 28, items: [
+    ["feed", "1회 80~120ml, 하루 7~8회. 하루 총량은 체중 1kg당 약 150ml가 기준"],
+    ["feed", "급성장기(2~3주): 며칠간 더 자주 찾음. 추가는 20~30ml씩만"],
+    ["feed", "하루 950~1000ml를 넘기 시작하면 소아과 상담"],
+    ["sleep", "낮엔 밝게·생활 소음 그대로, 밤엔 어둡고 조용히 → 낮밤 구분 연습"],
+    ["tummy", "배꼽 떨어지면 바닥 매트에서 1회 2~3분, 하루 여러 번"],
+    ["tummy", "수유 직후 30분은 피하고, 깨어 있을 때 보호자가 지켜볼 때만"],
+    ["dev", "소리 나는 쪽으로 반응, 사람 얼굴 쪽으로 눈을 돌림"],
+    ["play", "딸랑이를 좌우로 천천히 움직여 눈으로 따라오게 하기"],
+    ["health", "손톱은 주 1~2회, 잠들었을 때 정리"],
+    ["health", "머리 방향을 번갈아 눕히기(머리 모양 납작해지는 것 예방)"],
+    ["safety", "울음이 가장 많은 시기(2주~3·4개월). 달래지지 않아도 절대 흔들지 않기"]
+  ], tips: [
+    "울 때 확인 순서: 기저귀 → 트림 → 덥거나 추운지 → 졸림 → 배고픔",
+    "젖꼭지 단계 점검: 한 번 먹는 데 10~15분 걸리면 적당",
+    "백색소음은 아기 머리에서 1m 이상 떨어뜨리고 작게"
+  ]},
+  { label: "5~6주", start: 28, end: 42, items: [
+    ["feed", "1회 100~140ml, 하루 6~8회"],
+    ["sleep", "밤에 한 번 3~4시간 이어 자기 시작"],
+    ["sleep", "짧은 수면 의식 시작: 기저귀 → 수유 → 자장가 → 침대"],
+    ["tummy", "하루 누적 10~15분. 돌돌 만 수건을 가슴 밑에 받쳐 주기"],
+    ["dev", "사회적 미소 시작(6주 전후)"],
+    ["dev", "원더윅스 1차(5주 무렵): 보채기가 늘 수 있음"],
+    ["play", "표정 따라 하기(혀 내밀기, 입 벌리기), 짧은 노래 불러주기"],
+    ["health", "영아산통은 6주 전후 가장 심함: 다리 자전거, 배 시계방향 마사지, 백색소음"],
+    ["health", "두피 노란 딱지(지루성 피부염)·태열은 흔함. 보습 위주로 관리"]
+  ], tips: [
+    "속싸개로 깜짝 놀라 깨는 것 줄이기(뒤집기 시작 전까지만)",
+    "외출은 사람 많은 곳을 피해 짧게"
+  ]},
+  { label: "7~8주", start: 42, end: 56, items: [
+    ["feed", "1회 120~160ml, 하루 6~7회"],
+    ["sleep", "깨어 있는 시간이 1회 45분~1시간 넘으면 하품·눈 비빔 같은 졸림 신호 확인"],
+    ["tummy", "하루 누적 15~20분, 엎드려 고개를 45° 들기 연습"],
+    ["dev", "옹알이(아~, 우~) 시작"],
+    ["dev", "원더윅스 2차(8주 무렵)"],
+    ["play", "아기체육관에 눕혀 보기, 대비 강한 컬러 카드로 전환"],
+    ["safety", "외출 시 카시트는 뒤보기로 장착, 아기띠는 얼굴이 보이게"],
+    ["health", "2개월 접종 전날 체온 확인. 접종 후 미열·보챔은 1~2일 흔함"]
+  ], tips: [
+    "접종 전에 해열제(아세트아미노펜) 체중별 용량을 소아과에서 미리 확인해 두기",
+    "접종 날은 예방접종도우미 앱에서 기록 확인"
+  ]},
+  { label: "2개월", start: 56, end: 90, items: [
+    ["feed", "1회 140~180ml, 하루 5~6회. 밤중 수유 간격이 점점 길어짐"],
+    ["sleep", "낮잠 4~5회, 밤에 4~6시간 이어 자기 시작"],
+    ["tummy", "하루 누적 20~30분, 팔꿈치로 버티며 가슴 들기"],
+    ["dev", "목 가누기 시작, 손을 입으로 가져감, 소리 내어 웃기"],
+    ["dev", "원더윅스 3차(12주 무렵)"],
+    ["dev", "2개월에도 눈 맞춤·미소가 전혀 없으면 상담"],
+    ["play", "거울 놀이, 손목 딸랑이, 엄마아빠 목소리로 책 읽어주기"]
+  ], tips: [
+    "목욕 → 수유 → 잠 순서를 매일 같은 시간에 반복(수면 의식)",
+    "매달 같은 장소·같은 인형 옆에서 성장 사진 찍기"
+  ]},
+  { label: "3개월", start: 90, end: 120, items: [
+    ["feed", "1회 160~200ml, 하루 5회 안팎"],
+    ["sleep", "낮잠 3~4회, 깨어 있는 시간 1.5~2시간"],
+    ["sleep", "졸려할 때 눕혀서 스스로 잠드는 연습 시작"],
+    ["tummy", "하루 누적 30분 이상(나눠서). 장난감으로 고개·팔 움직임 유도"],
+    ["dev", "목 가누기 안정, 물건 잡기, 두 손 모으기"],
+    ["dev", "4개월이 되어도 목을 전혀 못 가누면 상담"],
+    ["play", "잡기 쉬운 링·치발기, 촉감책, 리듬 있는 노래"],
+    ["safety", "기저귀대·소파·침대 위에 혼자 두지 않기(갑자기 뒤집어 떨어짐)"]
+  ], tips: [
+    "치발기는 냉장 보관해서 주기(냉동은 잇몸 자극이 심함)",
+    "낮잠 기록으로 깨어 있는 시간 패턴 찾기"
+  ]},
+  { label: "4개월", start: 120, end: 150, items: [
+    ["feed", "1회 180~210ml, 하루 4~5회. 이유식은 아직(만 6개월 전후 시작)"],
+    ["sleep", "4개월 수면퇴행: 밤에 자주 깰 수 있음. 수면 의식을 일정하게 유지"],
+    ["sleep", "뒤집기를 시도하면 속싸개 바로 중단"],
+    ["tummy", "옆으로 누운 자세에서 장난감으로 뒤집기 유도"],
+    ["dev", "뒤집기 시작, 소리 내어 깔깔 웃기, 물건을 입으로 탐색"],
+    ["play", "까꿍 놀이, 소리 나는 장난감, 바닥 매트 자유 놀이 시간"],
+    ["safety", "휴지심을 통과하는 크기의 작은 물건은 손 닿는 곳에서 치우기"]
+  ], tips: [
+    "2차 검진 전 국민건강보험공단 웹 문진표 미리 작성",
+    "이유식 도구(숟가락, 그릇, 턱받이)는 5개월에 미리 준비"
+  ]},
+  { label: "5~6개월", start: 150, end: 183, items: [
+    ["feed", "만 6개월 전후 이유식 시작. 철분 보충을 위해 초기부터 소고기 포함"],
+    ["feed", "준비 신호: 받쳐주면 앉고, 고개를 가누고, 음식에 관심을 보임"],
+    ["sleep", "낮잠 3회, 밤 수면 10~12시간(중간 수유 1~2회)"],
+    ["tummy", "배밀이·제자리 돌기 시작, 엎드려 손 뻗기"],
+    ["dev", "받쳐주면 앉기, 물건을 한 손에서 다른 손으로 옮기기, 낯가림 시작"],
+    ["dev", "6개월에도 뒤집기·소리 내 웃기가 없으면 상담"],
+    ["play", "그림책 함께 보기, 컵·숟가락 쥐어보기, 이름 불러 반응하기"],
+    ["health", "첫니가 나기 시작(6개월 전후): 젖은 거즈로 잇몸 닦기"],
+    ["safety", "보행기는 권장하지 않음. 콘센트 덮개·모서리 보호대 준비"]
+  ], tips: [
+    "새 음식은 하루 1가지, 2~3일 간격으로(알레르기 확인)",
+    "첫 독감 접종은 4주 간격 2회"
+  ]}
+];
+
+// Event windows: "d14" = birth + 14 days, "m2" = birth + 2 months.
+const EVENTS = [
+  { cat: "vaccine", name: "B형간염 1차", s: "d0", e: "d7", note: "출생 직후, 보통 분만 병원에서 접종" },
+  { cat: "vaccine", name: "BCG(결핵)", s: "d0", e: "d28", note: "생후 4주 이내. 피내용만 무료, 경피용은 본인 부담" },
+  { cat: "checkup", name: "1차 영유아검진", s: "d14", e: "d35", note: "문진·진찰, 키·몸무게·머리둘레, 건강교육" },
+  { cat: "vaccine", name: "B형간염 2차", s: "m1", e: "m2", note: "권장 시기 생후 1개월" },
+  { cat: "vaccine", name: "2개월 접종", s: "m2", e: "m3", note: "DTaP·폴리오·Hib·폐렴구균 1차 + 로타바이러스 1차. 혼합백신 가능 여부는 병원에 문의" },
+  { cat: "vaccine", name: "4개월 접종", s: "m4", e: "m5", note: "DTaP·폴리오·Hib·폐렴구균 2차 + 로타바이러스 2차" },
+  { cat: "checkup", name: "2차 영유아검진", s: "m4", e: "m6", note: "문진·진찰, 신체계측, 건강교육" },
+  { cat: "vaccine", name: "6개월 접종", s: "m6", e: "m7", note: "DTaP·Hib·폐렴구균 3차, B형간염 3차, 폴리오 3차(6~18개월), 로타텍이면 3차" },
+  { cat: "vaccine", name: "인플루엔자 첫 접종", s: "m6", e: "m7", note: "생후 6개월부터. 첫해는 4주 간격 2회" },
+  { cat: "checkup", name: "3차 영유아검진", s: "m9", e: "m12", note: "발달선별검사(K-DST)가 이때부터 추가" }
+];
+
+// Gear usage windows in months from birth (s = start, e = typical end). warn = not recommended / use with care.
+const GEAR_SCALE_MONTHS = 12;
+const GEAR = [
+  { name: "흑백 모빌·초점책", s: 0, e: 3, note: "20~30cm 거리에서 보여주기. 3개월쯤 컬러로 전환" },
+  { name: "속싸개", s: 0, e: 4, note: "뒤집기를 시도하면 바로 중단(보통 2~4개월)" },
+  { name: "신생아 욕조", s: 0, e: 6, note: "6개월 무렵 앉는 욕조로 바꾸기" },
+  { name: "아기체육관", s: 0, e: 8, note: "처음엔 누워서 보기 → 2~3개월부터 손발로 차고 잡기 → 뒤집기·배밀이로 빠져나가면 졸업(보통 6~8개월). 깨어 있을 때만" },
+  { name: "바운서", s: 0, e: 6, note: "신생아는 신생아용 지지대가 있는 제품만. 일어나 앉으려 하면 사용 중지. 잠들면 평평한 침대로 옮기기" },
+  { name: "아기띠", s: 0, e: 12, note: "신생아는 제품의 신생아 모드로. 얼굴이 보이고 다리는 M자" },
+  { name: "카시트(뒤보기)", s: 0, e: 12, note: "신생아부터 항상 뒤보기로 장착. 제품 기준 안에서 가능한 오래 뒤보기 유지" },
+  { name: "디럭스·절충형 유모차", s: 0, e: 12, note: "신생아는 완전히 눕혀지는 제품으로" },
+  { name: "수면조끼", s: 3, e: 12, note: "속싸개 졸업 후 이불 대신 사용" },
+  { name: "치발기", s: 3, e: 12, note: "냉장 보관해서 주기(냉동은 잇몸 자극이 심함)" },
+  { name: "힙시트 단독 사용", s: 4, e: 12, note: "목을 완전히 가누고 제품 최소 체중 이상일 때만" },
+  { name: "바닥 의자(범보 등)", s: 4, e: 9, note: "목을 완전히 가눈 뒤 바닥에서만 15분 이내. 앉기 연습 도구는 아님" },
+  { name: "범퍼침대·놀이매트", s: 4, e: 12, note: "뒤집기 시작하면 낙상 대비" },
+  { name: "안전용품", s: 5, e: 12, note: "콘센트 덮개, 모서리 보호대, 안전문" },
+  { name: "하이체어·이유식 용품", s: 6, e: 12, note: "만 6개월 전후 이유식 시작과 함께" },
+  { name: "빨대컵", s: 6, e: 12, note: "이유식 시작 무렵 물 마시기 연습" },
+  { name: "휴대용 유모차", s: 6, e: 12, note: "혼자 앉을 수 있을 무렵부터" },
+  { name: "쏘서", s: 6, e: 12, note: "혼자 앉기 시작하면. 발바닥이 바닥에 닿게 높이 조절, 1회 15~20분" },
+  { name: "점퍼루", s: 6, e: 12, warn: true, note: "필수 아님. 쓴다면 6개월 이후 짧게(까치발 습관 우려)" },
+  { name: "보행기", s: 6, e: 12, warn: true, note: "국내 기준은 6개월 이상·혼자 앉을 때부터. 낙상 위험으로 소아과에서는 권장하지 않음" }
+];
+
+// Reference guides shown in the "guide" tab. Each section may have a table, bullets and tips.
+const GUIDES = [
+  { title: "🍼 1회 수유량이 늘 때 나눠 먹이기", open: true,
+    intro: "지금 쓰는 '100ml 타서 50 → 트림 → 나머지 → 보채면 소량 보충' 방식을 시기별 1회량에 맞춰 늘려가는 방법이에요.",
+    sections: [
+      { h: "기본 순서 (목표량 T)", bullets: [
+        "젖병에는 그 시기 목표량 T만 타기",
+        "1구간: T의 절반 → 세워 안고 트림 5~10분",
+        "2구간: 나머지 절반 → 다시 트림",
+        "그래도 보채면 먼저 10~15분 달래기(트림, 기저귀, 쪽쪽이, 안아 흔들기)",
+        "입을 찾고 손을 빠는 배고픔 신호가 계속될 때만 보충 20~30ml를 1회만"
+      ]},
+      { h: "목표량별 예시", table: {
+        head: ["목표량 T", "1구간", "2구간", "보충(필요할 때만)", "간격"],
+        rows: [
+          ["100ml", "50", "50", "20", "2.5~3시간"],
+          ["120ml", "60", "60", "20~30", "3시간"],
+          ["150ml", "80", "70", "30", "3~3.5시간"],
+          ["180ml", "90", "90", "30", "3.5~4시간"],
+          ["210ml", "100", "110", "30", "4시간"]
+        ]
+      }},
+      { h: "목표량을 올리는 신호", bullets: [
+        "2~3일 연속, 대부분의 수유에서 T를 다 먹고 보충까지 먹음",
+        "보충까지 먹고도 2시간이 안 돼서 다시 배고파함",
+        "→ T를 20~30ml 올리고, 간격을 30분 정도 늘려 하루 횟수를 줄이기"
+      ]},
+      { h: "올리지 말고 유지할 때", bullets: [
+        "하루 총량이 950ml 가까이 됨(이 이상은 소아과 상담)",
+        "자주 많이 게우거나 배가 빵빵하고 불편해함",
+        "검진에서 체중이 너무 빠르게 는다고 들었을 때"
+      ]},
+      { h: "천천히 먹이는 요령(페이스 수유)", bullets: [
+        "아기를 세워 앉히듯 안고, 젖병은 바닥과 거의 수평으로",
+        "20~30번 빨면 젖병을 살짝 내려 쉬게 하기",
+        "한 번 수유에 10~20분 걸리면 적당. 그보다 빠르면 젖꼭지가 빠른 것"
+      ]}
+    ],
+    tips: ["보충분은 따로 소분해 두면 '조금만 더'가 반복되는 걸 막을 수 있어요", "먹기 시작한 분유는 1시간 안에 먹이고 남으면 버리기"]
+  },
+  { title: "👕 옷 사이즈 시기",
+    intro: "국내 유아복 숫자는 대체로 입을 수 있는 키(cm)에 가까워요. 브랜드 사이즈표의 권장 키를 꼭 확인하세요.",
+    sections: [
+      { table: {
+        head: ["사이즈", "키", "대략 월령(남아 평균)"],
+        rows: [
+          ["배냇·신생아(~60)", "~60cm", "0~2개월"],
+          ["65", "~65cm", "2~4개월"],
+          ["70", "~70cm", "3~7개월"],
+          ["75", "~75cm", "6~11개월"],
+          ["80", "~80cm", "9~16개월"],
+          ["90", "~90cm", "15~26개월"]
+        ]
+      }},
+      { h: "고르는 요령", bullets: [
+        "계절 옷은 그 계절 마지막 달 키에 맞춰 한 사이즈 크게",
+        "내의는 약간 커도 접어 입히면 되지만, 작으면 금방 못 입음",
+        "키 백분위가 높은 편이면 한 단계 위를 고려"
+      ]}
+    ], tips: ["계절이 바뀌기 1~2달 전에 키를 재보고 사기"]
+  },
+  { title: "🍼 젖병·젖꼭지 단계",
+    intro: "젖꼭지 단계의 월령 표기는 참고용이에요. 아기가 먹는 모습을 기준으로 바꾸세요.",
+    sections: [
+      { h: "단계를 올릴 신호", bullets: [
+        "한 번 먹는 데 20~30분 넘게 걸림",
+        "세게 빨다가 짜증 내거나, 젖꼭지가 납작하게 눌림",
+        "배고파하는데 먹다가 지쳐 잠듦"
+      ]},
+      { h: "너무 빠르다는 신호(단계 낮추기)", bullets: [
+        "입가로 분유가 자주 샘, 사레들림",
+        "꿀꺽 소리가 크고 숨이 가빠짐",
+        "10분 안에 끝나고 먹은 뒤 자주 게움"
+      ]},
+      { h: "적당한 기준", bullets: [
+        "한 번 수유에 10~20분",
+        "올린 뒤 2~3회 먹여 보고 불편해하면 원래 단계로"
+      ]}
+    ], tips: ["양을 조절하는 중이라면 단계는 천천히 올리기(빠른 꼭지는 과식으로 이어지기 쉬움)", "젖꼭지는 2~3개월마다, 갈라지거나 늘어나면 바로 교체"]
+  },
+  { title: "🧷 기저귀 사이즈",
+    intro: "브랜드마다 체중 범위가 조금씩 달라요. 쓰는 제품 포장의 체중 표기를 우선으로 보세요.",
+    sections: [
+      { table: {
+        head: ["단계(일반적)", "체중", "대략 월령"],
+        rows: [
+          ["신생아(NB)", "~5kg", "0~1개월"],
+          ["소형(S)", "4~8kg", "1~4개월"],
+          ["중형(M)", "6~11kg", "4~8개월"],
+          ["대형(L)", "9~14kg", "8~18개월"],
+          ["특대형(XL, 팬티형)", "12~17kg", "돌 이후"]
+        ]
+      }},
+      { h: "사이즈를 올릴 신호", bullets: [
+        "허벅지·허리에 빨간 자국이 남음",
+        "등 쪽이나 다리 옆으로 자주 샘",
+        "테이프를 붙이면 가운데까지 겨우 닿음"
+      ]}
+    ], tips: ["체중 범위가 겹치는 구간에선 큰 사이즈가 밤에 덜 샘", "다음 단계는 소량으로 먼저 사서 맞는지 확인"]
+  },
+  { title: "🚶 외출 단계",
+    intro: "겨울 출생이라 날씨(영하·미세먼지)를 먼저 보고, 사람 많은 실내는 2개월 접종 이후로 미루는 게 무난해요.",
+    sections: [
+      { table: {
+        head: ["시기", "외출 범위", "포인트"],
+        rows: [
+          ["2~4주", "집 앞 산책 10~20분", "바람 없고 따뜻한 낮 시간, 얼굴은 가리지 않기"],
+          ["1~2개월", "산책 30분 안팎, 소아과", "사람 많은 실내는 짧게 또는 피하기"],
+          ["2개월 접종 이후", "마트·카페 짧게", "수유 직후 출발, 수유 간격 안에 귀가"],
+          ["3~4개월", "자가용 장거리, 대중교통", "1~2시간마다 카시트에서 내려 쉬기"],
+          ["항공기", "항공사 기준 확인", "이착륙 때 젖병·쪽쪽이 물리기(귀 압력)"]
+        ]
+      }},
+      { h: "기본 준비물", bullets: [
+        "기저귀(외출 시간당 1개 + 여분 2개), 물티슈, 비닐봉투",
+        "분유 소분 + 보온병 물, 젖병, 손수건",
+        "여벌옷 1벌, 담요, 쪽쪽이"
+      ]},
+      { h: "겨울 외출 주의", bullets: [
+        "카시트·아기띠에서는 두꺼운 패딩을 벗기고 그 위에 담요 덮기(벨트가 헐거워짐)",
+        "실내에 들어가면 바로 겉옷 벗기기(과열 방지)"
+      ]}
+    ], tips: ["외출 가방은 미리 싸서 현관에 두기", "첫 장거리는 가까운 곳에서 연습 삼아"]
+  },
+  { title: "🥣 이유식 단계",
+    intro: "만 6개월 전후 시작해요. 시기는 참고이고, 아기가 잘 받아먹는지를 보고 다음 단계로 넘어가세요.",
+    sections: [
+      { table: {
+        head: ["단계", "시기", "횟수", "형태"],
+        rows: [
+          ["초기", "6개월 전후", "하루 1회", "곱게 간 미음(10배죽 → 8배죽)"],
+          ["중기", "7~8개월", "하루 2회", "혀로 으깨지는 죽(약 7배죽, 0.3cm 정도)"],
+          ["후기", "9~11개월", "하루 3회 + 간식", "잇몸으로 으깨지는 무른 밥(5배죽 → 진밥)"],
+          ["완료기", "12개월~", "하루 3회 + 간식", "잘게 자른 일반식"]
+        ]
+      }},
+      { h: "시작 신호", bullets: [
+        "받쳐주면 앉고, 고개를 잘 가눔",
+        "숟가락을 혀로 밀어내는 반응이 줄어듦",
+        "어른이 먹는 걸 보고 입을 벌리며 관심을 보임"
+      ]},
+      { h: "진행 원칙", bullets: [
+        "새 재료는 하루 1가지, 2~3일 간격으로 추가(알레르기 확인)",
+        "철분을 위해 초기부터 소고기 포함",
+        "두드러기·구토·설사가 생기면 그 재료를 중단하고 소아과 상담"
+      ]}
+    ], tips: ["이유식 도구는 5개월에 미리 준비", "처음엔 분유 수유 전 배고플 때보다 수유 사이 기분 좋을 때 시도"]
+  },
+  { title: "🌙 긴 밤잠을 22시~6시로 옮기기",
+    intro: "2개월 무렵 가장 긴 잠은 보통 밤잠 첫 구간에 나와요. 그 시작을 늦추고, 끝을 새벽 뒤쪽으로 미는 방식이에요. 한 번에 한 가지만 바꾸고 3~4일씩 지켜보세요.",
+    sections: [
+      { h: "1. 마지막 큰 수유를 잠들기 직전으로", bullets: [
+        "목욕 → 수유 → 잠 루틴을 3~4일마다 15~30분씩 늦춰서, 마지막 수유가 21:30~22:00이 되게 하기",
+        "마지막 수유도 1회 상한 안에서. 200~240ml처럼 몰아 먹이면 게움·가스로 오히려 깸"
+      ]},
+      { h: "2. 꿈수(22~23시)", bullets: [
+        "이미 잠들었다면 부모가 자기 전에 깨우지 않고 수유",
+        "효과는 아기마다 달라요. 꿈수와 새벽 수유 간격 늘리기를 함께 쓴 연구에서는 효과가 컸지만, 꿈수만으로는 차이가 거의 없었다는 자료도 있어요",
+        "먹다가 금방 잠들고 잘 안 먹으면 그 아기에겐 필요 없는 것 → 중단"
+      ]},
+      { h: "3. 새벽 2시 깸: 먼저 5~10분 달래기", bullets: [
+        "쪽쪽이, 토닥이기, 기저귀 갈기, 속싸개 다시 감싸기를 먼저",
+        "그래도 배고픈 신호가 계속되면 수유. 굶기지 않기",
+        "며칠에 걸쳐 수유 시각이 자연스럽게 뒤로 밀리면 성공. 이 시기 밤중 수유 1~2회는 정상"
+      ]},
+      { h: "4. 저녁 쪽잠과 빛", bullets: [
+        "저녁 6~9시 쪽잠이 길면 밤잠이 늦어지거나 쪼개짐. 마지막 낮잠은 마지막 수유 2시간 전엔 끝내기",
+        "밤엔 어둡고 조용하게, 아침 6~7시엔 커튼 열어 밝게"
+      ]}
+    ], tips: ["부부 교대: 22시 수유 담당과 새벽 담당을 나누기", "아기 앱 기록으로 가장 긴 잠의 시작·끝 시각만 매일 비교하기"]
+  },
+  { title: "🧭 육아 관점 3가지 정리",
+    intro: "세 관점은 서로 반대라기보다, 아기 월령과 상황에 따라 비중이 달라지는 관계예요.",
+    sections: [
+      { h: "① 문화·루틴: '통잠 밀어붙이자'", bullets: [
+        "핵심: 일정한 루틴과 부모의 일관성이 아기 잠을 만든다(프랑스식 '잠깐 기다리기', 퍼버법 같은 수면교육)",
+        "근거: 8~10개월에 수면교육을 받은 아이들을 6세까지 추적한 호주 무작위 연구에서 정서·행동·부모 관계·스트레스 호르몬에 장기적인 해로움도 이득도 없었음",
+        "주의: 수면교육 연구는 대부분 6개월 이후가 대상. 2개월에는 '밀어붙이기'보다 루틴 만들기가 맞음"
+      ]},
+      { h: "② 기질: '아이에 맞춰 키우자'", bullets: [
+        "핵심: 뉴욕 종단연구(Thomas & Chess)가 기질을 순한 아이(약 40%), 까다로운 아이(약 10%), 적응이 느린 아이(약 15%), 어느 쪽도 아닌 아이(약 35%)로 나눔",
+        "기질은 타고나는 면이 크지만, 결과를 좌우하는 건 부모 방식이 기질과 잘 맞는지('조화')",
+        "주의: 2개월은 기질을 단정하기 이른 시기. 배앓이·급성장기로 잠깐 예민해 보일 수 있음"
+      ]},
+      { h: "③ 반응·애착: '많이 안아주자'", bullets: [
+        "핵심: 울음에 일관되게 반응하면 아기가 사람과 세상을 신뢰하게 됨(애착 이론)",
+        "근거: 미국소아과학회는 첫 몇 달은 울음에 바로 반응하는 게 가장 좋고, 어린 아기는 관심을 많이 줘도 버릇이 나빠지지 않는다고 안내",
+        "주의: 완벽하게 반응할 필요는 없음. 지칠 땐 아기를 안전한 곳에 눕히고 잠시 쉬는 것도 권장됨"
+      ]},
+      { h: "우리 집에 적용하면", table: {
+        head: ["시기", "중심", "실제로"],
+        rows: [
+          ["0~3개월", "③ 반응", "울면 달래고, 먹이고, 안아주기. 루틴은 가볍게 시작"],
+          ["3~6개월", "③ + ① 루틴", "수면 의식 고정, 졸릴 때 눕히기 연습"],
+          ["6개월~", "① 수면교육 선택 + ② 기질 반영", "예민하면 곁에 있어주는 점진적 방법, 순하면 더 빠른 방법"]
+        ]
+      }}
+    ], tips: ["어떤 방식을 택해도 부모 둘이 같은 방식을 쓰는 게 가장 중요", "부모가 지치지 않는 방법이 결국 아이에게도 좋은 방법"]
+  }
+];
+
+/* ===== DATE UTILS ===== */
+const DAY_MS = 86400000;
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+const birthDate = new Date(BIRTH[0], BIRTH[1] - 1, BIRTH[2]);
+
+function startOfToday() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function addDays(base, days) {
+  return new Date(base.getFullYear(), base.getMonth(), base.getDate() + days);
+}
+
+// Month math clamps to the last day of the target month (e.g. Jan 31 + 1m -> Feb 28).
+function addMonths(base, months) {
+  const target = new Date(base.getFullYear(), base.getMonth() + months, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(base.getDate(), lastDay));
+  return target;
+}
+
+function offsetToDate(spec) {
+  const amount = Number(spec.slice(1));
+  return spec[0] === "m" ? addMonths(birthDate, amount) : addDays(birthDate, amount);
+}
+
+function formatDate(date) {
+  return (date.getMonth() + 1) + "/" + date.getDate() + "(" + WEEKDAYS[date.getDay()] + ")";
+}
+
+function daysBetween(from, to) {
+  return Math.round((to - from) / DAY_MS);
+}
+
+const today = startOfToday();
+const ageDays = daysBetween(birthDate, today);
+
+/* ===== STORAGE (checkbox state, best effort) ===== */
+const STORE_KEY = "mongsil-roadmap-done";
+
+function loadDone() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (err) { return {}; }
+}
+
+function saveDone(state) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (err) { /* storage unavailable */ }
+}
+
+let doneState = loadDone();
+
+/* ===== DOM HELPERS ===== */
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function categoryTag(catKey) {
+  const tag = el("span", "tag", CATS[catKey].label);
+  tag.style.background = CATS[catKey].color;
+  return tag;
+}
+
+function itemRow(catKey, text) {
+  const row = el("div", "row");
+  row.append(categoryTag(catKey), el("span", "", text));
+  return row;
+}
+
+/* ===== EVENT HELPERS ===== */
+function eventWindow(ev) {
+  return { start: offsetToDate(ev.s), end: offsetToDate(ev.e) };
+}
+
+function eventStatus(ev) {
+  if (doneState[ev.name]) return { cls: "done", text: "완료" };
+  const win = eventWindow(ev);
+  if (today < win.start) return { cls: "soon", text: "D-" + daysBetween(today, win.start) };
+  if (today <= win.end) return { cls: "doing", text: "지금 기간" };
+  return { cls: "late", text: "기간 지남·확인" };
+}
+
+function eventsInPeriod(period) {
+  const pStart = addDays(birthDate, period.start);
+  const pEnd = addDays(birthDate, period.end - 1);
+  return EVENTS.filter(function (ev) {
+    const start = eventWindow(ev).start;
+    return start >= pStart && start <= pEnd;
+  });
+}
+
+function eventRow(ev, withCheckbox) {
+  const win = eventWindow(ev);
+  const status = eventStatus(ev);
+  const row = el("div", "ev");
+  if (withCheckbox) {
+    const box = el("input");
+    box.type = "checkbox";
+    box.checked = Boolean(doneState[ev.name]);
+    box.setAttribute("aria-label", ev.name + " 완료");
+    box.addEventListener("change", function () {
+      doneState[ev.name] = box.checked;
+      saveDone(doneState);
+      render();
+    });
+    row.append(box);
+  } else {
+    row.append(categoryTag(ev.cat));
+  }
+  const body = el("div");
+  const name = el("div", "name", ev.name);
+  name.append(el("span", "st " + status.cls, status.text));
+  const range = ev.s === ev.e ? formatDate(win.start) : formatDate(win.start) + " ~ " + formatDate(win.end);
+  body.append(name, el("div", "meta", range + " · " + ev.note));
+  row.append(body);
+  return row;
+}
+
+/* ===== VIEWS ===== */
+function currentPeriodIndex() {
+  return PERIODS.findIndex(function (p) { return ageDays >= p.start && ageDays < p.end; });
+}
+
+function renderRoadmap(root) {
+  const nowIdx = currentPeriodIndex();
+  PERIODS.forEach(function (period, idx) {
+    const card = el("section", "card" + (idx === nowIdx ? " now" : ""));
+    if (idx === nowIdx) card.id = "now-card";
+    const title = el("h2", "", period.label);
+    if (idx === nowIdx) title.append(el("span", "badge", "지금"));
+    const range = formatDate(addDays(birthDate, period.start)) + " ~ " + formatDate(addDays(birthDate, period.end - 1));
+    card.append(title, el("div", "range", range));
+
+    Object.keys(CATS).forEach(function (catKey) {
+      period.items.filter(function (it) { return it[0] === catKey; })
+        .forEach(function (it) { card.append(itemRow(it[0], it[1])); });
+    });
+    eventsInPeriod(period).forEach(function (ev) { card.append(eventRow(ev, false)); });
+    gearInPeriod(period).forEach(function (g) {
+      card.append(itemRow("gear", g.name + " 사용 시작" + (g.warn ? "(주의)" : "") + " · " + g.note));
+    });
+
+    if (period.tips.length) {
+      const tipBox = el("div", "tips");
+      tipBox.append(el("strong", "", "💡 꿀팁"));
+      const list = el("ul");
+      period.tips.forEach(function (tip) { list.append(el("li", "", tip)); });
+      tipBox.append(list);
+      card.append(tipBox);
+    }
+    root.append(card);
+  });
+}
+
+let selectedCat = "feed";
+
+function renderCategory(root) {
+  const chips = el("div", "chips");
+  Object.keys(CATS).forEach(function (catKey) {
+    const chip = el("button", "chip" + (catKey === selectedCat ? " on" : ""), CATS[catKey].label);
+    if (catKey === selectedCat) chip.style.background = CATS[catKey].color;
+    chip.addEventListener("click", function () { selectedCat = catKey; render(); });
+    chips.append(chip);
+  });
+  root.append(chips);
+
+  if (selectedCat === "gear") {
+    renderGearTimeline(root);
+    return;
+  }
+  const nowIdx = currentPeriodIndex();
+  const isEventCat = selectedCat === "checkup" || selectedCat === "vaccine";
+  if (isEventCat) {
+    const card = el("section", "card");
+    EVENTS.filter(function (ev) { return ev.cat === selectedCat; })
+      .forEach(function (ev) { card.append(eventRow(ev, false)); });
+    root.append(card);
+    return;
+  }
+  PERIODS.forEach(function (period, idx) {
+    const items = period.items.filter(function (it) { return it[0] === selectedCat; });
+    if (!items.length) return;
+    const card = el("section", "card" + (idx === nowIdx ? " now" : ""));
+    const title = el("h2", "", period.label);
+    if (idx === nowIdx) title.append(el("span", "badge", "지금"));
+    card.append(title);
+    const list = el("ul");
+    items.forEach(function (it) { list.append(el("li", "", it[1])); });
+    card.append(list);
+    root.append(card);
+  });
+}
+
+/* ===== GEAR ===== */
+function gearInPeriod(period) {
+  const pStart = addDays(birthDate, period.start);
+  const pEnd = addDays(birthDate, period.end - 1);
+  return GEAR.filter(function (g) {
+    const start = offsetToDate("m" + g.s);
+    return start >= pStart && start <= pEnd;
+  });
+}
+
+function percentOfScale(months) {
+  return Math.min(100, Math.max(0, months / GEAR_SCALE_MONTHS * 100));
+}
+
+function renderGearTimeline(root) {
+  const card = el("section", "card");
+  card.append(el("h2", "", "용품 사용 시기 (0~12개월)"));
+  card.append(el("div", "range", "주황 세로선이 오늘이에요. 끝나는 시기는 아기 발달에 따라 달라져요."));
+  const ageMonths = ageDays / 30.44;
+
+  GEAR.forEach(function (g) {
+    const row = el("div", "gl");
+    const name = el("div", "gname", g.name);
+    if (g.warn) name.append(el("span", "warn", "주의"));
+    const track = el("div", "track");
+    const bar = el("div", "bar");
+    bar.style.left = percentOfScale(g.s) + "%";
+    bar.style.width = (percentOfScale(g.e) - percentOfScale(g.s)) + "%";
+    bar.style.background = g.warn ? "#d64545" : CATS.gear.color;
+    const nowLine = el("div", "nowline");
+    nowLine.style.left = percentOfScale(ageMonths) + "%";
+    track.append(bar, nowLine);
+    const endLabel = g.e >= GEAR_SCALE_MONTHS ? "돌 이후까지" : g.e + "개월";
+    row.append(name, track, el("div", "meta note", g.s + "개월 ~ " + endLabel + " · " + g.note));
+    card.append(row);
+  });
+
+  const scale = el("div", "scale");
+  [0, 3, 6, 9, 12].forEach(function (m) { scale.append(el("span", "", m + "개월")); });
+  card.append(scale);
+  root.append(card);
+}
+
+function renderSchedule(root) {
+  const card = el("section", "card");
+  card.append(el("h2", "", "검진·국가예방접종 일정"));
+  card.append(el("div", "range", "완료하면 체크하세요 (이 기기 브라우저에만 저장)"));
+  EVENTS.slice().sort(function (a, b) { return eventWindow(a).start - eventWindow(b).start; })
+    .forEach(function (ev) { card.append(eventRow(ev, true)); });
+  root.append(card);
+
+  const info = el("section", "card note");
+  info.append(el("div", "", "• 국가예방접종은 전국 위탁의료기관에서 무료이고, 영유아검진도 본인 부담이 없어요."));
+  info.append(el("div", "", "• 날짜는 출생일 기준 권장 시기예요. 실제 접종일은 소아과와 정하고, 지침은 해마다 바뀔 수 있으니 접종 전에 다시 확인하세요."));
+  const links = el("div");
+  [["예방접종도우미(질병관리청)", "https://nip.kdca.go.kr"],
+   ["국민건강보험공단 영유아검진", "https://www.nhis.or.kr"]].forEach(function (pair) {
+    const a = el("a", "", pair[0]);
+    a.href = pair[1];
+    a.target = "_blank";
+    a.rel = "noopener";
+    links.append(document.createTextNode("• "), a, el("br"));
+  });
+  info.append(links);
+  root.append(info);
+}
+
+function renderTable(spec) {
+  const table = el("table");
+  const headRow = el("tr");
+  spec.head.forEach(function (h) { headRow.append(el("th", "", h)); });
+  table.append(headRow);
+  spec.rows.forEach(function (cells) {
+    const tr = el("tr");
+    cells.forEach(function (c) { tr.append(el("td", "", c)); });
+    table.append(tr);
+  });
+  return table;
+}
+
+function renderGuide(root) {
+  GUIDES.forEach(function (guide) {
+    const box = el("details", "card");
+    if (guide.open) box.open = true;
+    box.append(el("summary", "", guide.title));
+    const body = el("div", "gbody");
+    body.append(el("p", "", guide.intro));
+    guide.sections.forEach(function (sec) {
+      if (sec.h) body.append(el("h3", "", sec.h));
+      if (sec.table) body.append(renderTable(sec.table));
+      if (sec.bullets) {
+        const list = el("ul");
+        sec.bullets.forEach(function (b) { list.append(el("li", "", b)); });
+        body.append(list);
+      }
+    });
+    if (guide.tips && guide.tips.length) {
+      const tipBox = el("div", "tips");
+      tipBox.append(el("strong", "", "💡 꿀팁"));
+      const list = el("ul");
+      guide.tips.forEach(function (tip) { list.append(el("li", "", tip)); });
+      tipBox.append(list);
+      body.append(tipBox);
+    }
+    box.append(body);
+    root.append(box);
+  });
+}
+
+/* ===== ROUTER ===== */
+const VIEWS = { roadmap: renderRoadmap, category: renderCategory, schedule: renderSchedule, guide: renderGuide };
+
+function currentView() {
+  const name = location.hash.replace("#", "");
+  return VIEWS[name] ? name : "roadmap";
+}
+
+function render() {
+  const view = currentView();
+  document.querySelectorAll("nav button").forEach(function (btn) {
+    btn.classList.toggle("on", btn.dataset.view === view);
+  });
+  const root = document.getElementById("app");
+  root.replaceChildren();
+  VIEWS[view](root);
+  const foot = el("p", "muted", "일반적인 가이드예요. 아기마다 속도가 다르니 걱정되는 점은 소아과와 상의하세요.");
+  root.append(foot);
+}
+
+function renderHeader() {
+  const box = document.getElementById("today");
+  const week = Math.floor(ageDays / 7);
+  const rest = ageDays % 7;
+  box.append(document.createTextNode("오늘 " + formatDate(today) + " · "));
+  box.append(el("b", "", "생후 " + ageDays + "일 (" + week + "주 " + rest + "일)"));
+}
+
+document.querySelectorAll("nav button").forEach(function (btn) {
+  btn.addEventListener("click", function () { location.hash = btn.dataset.view; });
+});
+window.addEventListener("hashchange", render);
+
+renderHeader();
+render();
+const nowCard = document.getElementById("now-card");
+if (nowCard && currentView() === "roadmap") nowCard.scrollIntoView({ block: "start" });
+</script>
+</body>
+</html>
