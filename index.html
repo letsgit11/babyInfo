@@ -1062,7 +1062,7 @@ const VIEWS = { roadmap: renderRoadmap, category: renderCategory, schedule: rend
 
 function currentView() {
   const name = location.hash.replace("#", "");
-  return VIEWS[name] ? name : "roadmap";
+  return VIEWS[name] ? name : "day";
 }
 
 function render() {
