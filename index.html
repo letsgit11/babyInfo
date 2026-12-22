@@ -88,6 +88,10 @@
   .slot .when { flex: none; width: 92px; font-size: 13px; font-weight: 600; }
   .slot .what { font-weight: 600; }
   .slot ul { font-size: 13px; color: var(--sub); margin-top: 2px; }
+  .daybar .win { position: absolute; top: 0; height: 100%; border-left: 1px solid #fff; border-right: 1px solid #fff; }
+  .flow { font-size: 13px; color: var(--sub); margin-top: 3px; }
+  .between { font-size: 12px; color: var(--sub); padding: 0 0 0 16px; }
+  .badge.next { background: var(--accent); }
 </style>
 </head>
 <body>
@@ -620,46 +624,40 @@ const GUIDES = [
   }
 ];
 
-// 24-hour daily timetable. s/e are "HH:MM"; a block may cross midnight. The day starts at DAY_START.
+// 24-hour daily routine built from flexible time windows. "2~3시" means any time 14:00-15:59.
+// Between windows the baby naps and plays on its own rhythm.
 const DAY_START = "08:00";
+const DAY_BACKGROUND = [
+  { s: "08:00", e: "20:00", label: "낮(낮잠·놀이)", color: "#a9b6e3" },
+  { s: "20:00", e: "08:00", label: "밤잠", color: "#2f3a7a" }
+];
 const DAY_TYPES = {
-  feed:       { label: "수유",      color: "#e8913a" },
-  digest:     { label: "소화",      color: "#d9b44a" },
-  play:       { label: "놀이",      color: "#e0698f" },
-  playActive: { label: "동적 놀이", color: "#22a39a" },
-  playCalm:   { label: "정적 놀이", color: "#b07cc6" },
-  nap:        { label: "낮잠",      color: "#5b6bd6" },
-  night:      { label: "밤잠",      color: "#2f3a7a" },
-  nightCare:  { label: "밤중 대응", color: "#8e6bc9" }
+  feed:      { label: "수유 시간대", color: "#e8913a" },
+  nightCare: { label: "밤중 대응",   color: "#c06bd8" }
 };
-const DAY_SCHEDULE = [
-  { s: "08:00", e: "08:30", t: "feed", title: "기상 · 세수 · 200ml 수유", notes: [] },
-  { s: "08:30", e: "09:00", t: "digest", title: "소화 30분", notes: ["세워 안고 트림"] },
-  { s: "09:00", e: "09:15", t: "play", title: "놀이타임", notes: ["깬 지 1시간 15분(09:15)부터 재우기 시작"] },
-  { s: "09:15", e: "11:00", t: "nap", title: "오전 낮잠", notes: ["깨면 11시 수유 전까지 안아주기·가벼운 놀이"] },
-  { s: "11:00", e: "11:30", t: "feed", title: "160ml 수유", notes: ["11~12시 사이 수유"] },
-  { s: "11:30", e: "12:00", t: "digest", title: "소화 30분", notes: ["세워 안고 트림"] },
-  { s: "12:00", e: "12:15", t: "playActive", title: "동적 놀이: 터미타임 등", notes: ["깬 지 1시간 15분이 되면 재우기 시작"] },
-  { s: "12:15", e: "16:00", t: "nap", title: "낮잠 시간", notes: ["깨면 놀다가 깬 지 1시간 15분마다 다시 재우기", "이 사이 배고픈 신호가 분명하면 소량 보충"] },
-  { s: "16:00", e: "16:30", t: "feed", title: "160ml 수유", notes: ["16~17시 사이 수유"] },
-  { s: "16:30", e: "17:00", t: "digest", title: "소화 30분", notes: ["세워 안고 트림"] },
-  { s: "17:00", e: "17:15", t: "playCalm", title: "정적 놀이: 동화책 읽기 등", notes: ["깬 지 1시간 15분이 되면 재우기 시작"] },
-  { s: "17:15", e: "18:30", t: "nap", title: "저녁 쪽잠", notes: ["18:30까지는 깨우기(밤잠 준비)"] },
-  { s: "18:30", e: "19:00", t: "playCalm", title: "조용히 안아주기 · 밤잠 준비", notes: ["조명 낮추기"] },
-  { s: "19:00", e: "19:30", t: "feed", title: "막수 200ml", notes: ["19~20시 사이 수유"] },
-  { s: "19:30", e: "20:00", t: "digest", title: "소화 30분 후 재우기", notes: ["어둡게, 백색소음, 속싸개"] },
-  { s: "20:00", e: "02:00", t: "night", title: "밤잠", notes: [] },
-  { s: "02:00", e: "03:00", t: "nightCare", title: "울며 깨면 120ml → 소화 → 재우기", notes: ["불 켜지 않고 말 없이 짧게"] },
-  { s: "03:00", e: "05:00", t: "night", title: "밤잠", notes: [] },
-  { s: "05:00", e: "06:00", t: "nightCare", title: "깨면 기저귀 먼저 → 쪽쪽이로 달래기", notes: ["안아서 달래기 우선", "강한 울음이 계속되면 120ml 주고 재우기"] },
-  { s: "06:00", e: "08:00", t: "night", title: "밤잠", notes: [] }
+const DAY_WINDOWS = [
+  { name: "8시", s: "08:00", e: "08:59", t: "feed", title: "기상 · 세수 · 200ml",
+    flow: ["200ml", "30분 소화(세워 안기)", "놀이", "깬 지 1시간 15분부터 재우기"] },
+  { name: "11~12시", s: "11:00", e: "12:59", t: "feed", title: "160ml",
+    flow: ["160ml", "30분 소화", "동적 놀이: 터미타임 등", "깬 지 1시간 15분부터 재우기"] },
+  { name: "2~3시", s: "14:00", e: "15:59", t: "feed", title: "160ml",
+    flow: ["160ml", "30분 소화", "놀이", "깬 지 1시간 15분부터 재우기"] },
+  { name: "4~5시", s: "16:00", e: "17:59", t: "feed", title: "160ml",
+    flow: ["160ml", "30분 소화", "정적 놀이: 동화책 읽기 등", "깬 지 1시간 15분부터 재우기"] },
+  { name: "7~8시", s: "19:00", e: "20:59", t: "feed", title: "막수 200ml",
+    flow: ["200ml", "30분 소화", "재우기(어둡게, 백색소음, 속싸개)"] },
+  { name: "새벽 2~3시", s: "02:00", e: "03:59", t: "nightCare", title: "울며 깨면 120ml",
+    flow: ["120ml", "소화", "재우기(불 켜지 않고 말 없이 짧게)"] },
+  { name: "새벽 5~6시", s: "05:00", e: "06:59", t: "nightCare", title: "깨면 기저귀 먼저 → 쪽쪽이로 달래기",
+    flow: ["기저귀", "쪽쪽이·안아서 달래기", "강한 울음이 계속되면 120ml → 재우기"] }
 ];
 const DAY_NOTES = [
-  "깨어난 지 1시간 15분부터 재우기 시작",
+  "시간대는 범위예요. '2~3시'는 14:00~15:59 사이 아무 때나예요",
+  "낮잠을 30분 자든 2~3시간 자든, 그 시간대 안에서 깨면 그때 먹이면 돼요. 수유 사이는 2시간 이상 두기",
+  "수유 뒤 흐름은 항상 같게: 먹기 → 30분 소화 → 놀이 → 깬 지 1시간 15분부터 재우기",
   "새벽(특히 5~6시)엔 울어도 안아서 달래기를 먼저. 안아서 재우면 다시 잠들 확률이 높음",
-  "눕혀 안는 자세를 싫어하면 부모 어깨에 머리를 올리고 세워 안아 재우기",
-  "세워 안고 재우다 잠들면 등을 대고 눕히기",
-  "하루 수유량 약 840~960ml(새벽 수유 횟수에 따라)",
+  "눕혀 안는 자세를 싫어하면 부모 어깨에 머리를 올리고 세워 안아 재우기. 잠들면 등을 대고 눕히기",
+  "하루 수유량 약 1,000~1,120ml(새벽 수유 횟수에 따라). 950ml를 넘는 날이 계속되면 소아과와 상담",
   "시간은 기준일 뿐, 배고픈 신호와 졸린 신호가 우선"
 ];
 
@@ -980,9 +978,17 @@ function minutesFromDayStart(hhmm) {
   return (clockToMinutes(hhmm) - clockToMinutes(DAY_START) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
 }
 
-function slotRange(slot) {
-  const start = minutesFromDayStart(slot.s);
-  let end = minutesFromDayStart(slot.e);
+// Window end is inclusive ("15:59"), so one minute is added.
+function windowRange(win) {
+  const start = minutesFromDayStart(win.s);
+  let end = minutesFromDayStart(win.e) + 1;
+  if (end <= start) end += MINUTES_PER_DAY;
+  return { start: start, end: Math.min(end, MINUTES_PER_DAY) };
+}
+
+function backgroundRange(seg) {
+  const start = minutesFromDayStart(seg.s);
+  let end = minutesFromDayStart(seg.e);
   if (end <= start) end += MINUTES_PER_DAY;
   return { start: start, end: Math.min(end, MINUTES_PER_DAY) };
 }
@@ -993,68 +999,107 @@ function currentDayOffset() {
   return minutesFromDayStart(hhmm);
 }
 
-function renderDay(root) {
-  const nowOffset = currentDayOffset();
+function percentOfDay(minutes) {
+  return (minutes / MINUTES_PER_DAY * 100) + "%";
+}
 
-  const overview = el("section", "card");
-  overview.append(el("h2", "", "하루 24시간 시간표"));
-  overview.append(el("div", "range", "아침 8시 기준으로 다음 날 아침까지. 주황 세로선이 지금이에요."));
+function legendItem(color, label) {
+  const item = el("span");
+  const dot = el("i");
+  dot.style.background = color;
+  item.append(dot, document.createTextNode(label));
+  return item;
+}
+
+function renderDayOverview(root, nowOffset) {
+  const card = el("section", "card");
+  card.append(el("h2", "", "하루 24시간 시간표"));
+  card.append(el("div", "range", "시간대는 범위예요. 낮잠 길이에 따라 그 안에서 자유롭게. 주황 세로선이 지금이에요."));
   const bar = el("div", "daybar");
-  DAY_SCHEDULE.forEach(function (slot) {
-    const range = slotRange(slot);
-    const seg = el("span");
-    seg.style.width = ((range.end - range.start) / MINUTES_PER_DAY * 100) + "%";
-    seg.style.background = DAY_TYPES[slot.t].color;
-    seg.title = slot.s + "~" + slot.e + " " + slot.title;
-    bar.append(seg);
+  DAY_BACKGROUND.forEach(function (seg) {
+    const range = backgroundRange(seg);
+    const span = el("span");
+    span.style.width = percentOfDay(range.end - range.start);
+    span.style.background = seg.color;
+    bar.append(span);
+  });
+  DAY_WINDOWS.forEach(function (win) {
+    const range = windowRange(win);
+    const span = el("span", "win");
+    span.style.left = percentOfDay(range.start);
+    span.style.width = percentOfDay(range.end - range.start);
+    span.style.background = DAY_TYPES[win.t].color;
+    span.title = win.name + " " + win.title;
+    bar.append(span);
   });
   const nowLine = el("div", "nowline");
-  nowLine.style.left = (nowOffset / MINUTES_PER_DAY * 100) + "%";
+  nowLine.style.left = percentOfDay(nowOffset);
   bar.append(nowLine);
-  overview.append(bar);
+  card.append(bar);
   const scale = el("div", "scale");
   ["08시", "14시", "20시", "02시", "08시"].forEach(function (label) { scale.append(el("span", "", label)); });
-  overview.append(scale);
+  card.append(scale);
   const legend = el("div", "legend");
-  Object.keys(DAY_TYPES).forEach(function (key) {
-    const item = el("span");
-    const dot = el("i");
-    dot.style.background = DAY_TYPES[key].color;
-    item.append(dot, document.createTextNode(DAY_TYPES[key].label));
-    legend.append(item);
-  });
-  overview.append(legend);
-  root.append(overview);
+  Object.keys(DAY_TYPES).forEach(function (key) { legend.append(legendItem(DAY_TYPES[key].color, DAY_TYPES[key].label)); });
+  DAY_BACKGROUND.forEach(function (seg) { legend.append(legendItem(seg.color, seg.label)); });
+  card.append(legend);
+  root.append(card);
+}
 
-  const list = el("section", "card");
-  DAY_SCHEDULE.forEach(function (slot) {
-    const range = slotRange(slot);
-    const isNow = nowOffset >= range.start && nowOffset < range.end;
-    const row = el("div", "slot" + (isNow ? " now" : ""));
-    row.style.borderLeftColor = DAY_TYPES[slot.t].color;
-    row.append(el("div", "when", slot.s + " ~ " + slot.e));
+// Index of the window that contains now, or of the next upcoming one.
+function focusWindow(nowOffset) {
+  const ranges = DAY_WINDOWS.map(windowRange);
+  const inside = ranges.findIndex(function (r) { return nowOffset >= r.start && nowOffset < r.end; });
+  if (inside >= 0) return { index: inside, isNow: true };
+  const next = ranges.findIndex(function (r) { return r.start > nowOffset; });
+  return { index: next >= 0 ? next : 0, isNow: false };
+}
+
+function renderDayWindows(root, nowOffset) {
+  const card = el("section", "card");
+  const focus = focusWindow(nowOffset);
+  DAY_WINDOWS.forEach(function (win, idx) {
+    const highlighted = idx === focus.index;
+    const row = el("div", "slot" + (highlighted ? " now" : ""));
+    row.style.borderLeftColor = DAY_TYPES[win.t].color;
+    const when = el("div", "when", win.name);
+    when.append(el("br"), el("span", "muted", win.s + "~" + win.e));
+    row.append(when);
     const body = el("div");
-    const what = el("div", "what", slot.title);
-    if (isNow) what.append(document.createTextNode(" "), el("span", "badge", "지금"));
-    body.append(what);
-    if (slot.notes.length) {
-      const notes = el("ul");
-      slot.notes.forEach(function (n) { notes.append(el("li", "", n)); });
-      body.append(notes);
+    const what = el("div", "what", win.title);
+    if (highlighted) {
+      what.append(document.createTextNode(" "));
+      what.append(focus.isNow ? el("span", "badge", "지금") : el("span", "badge next", "다음"));
     }
+    body.append(what, el("div", "flow", win.flow.join(" → ")));
     row.append(body);
-    list.append(row);
+    card.append(row);
+    const next = DAY_WINDOWS[idx + 1];
+    if (next) {
+      // After the bedtime feed and between night windows the gap is night sleep.
+      const isNightGap = win.t === "nightCare" || windowRange(next).start >= minutesFromDayStart("20:00");
+      card.append(el("div", "between", isNightGap ? "↓ 밤잠" : "↓ 낮잠·놀이 (아기 리듬대로)"));
+    }
   });
-  root.append(list);
+  root.append(card);
+}
 
-  const tipBox = el("section", "card");
+function renderDayNotes(root) {
+  const card = el("section", "card");
   const tips = el("div", "tips");
   tips.append(el("strong", "", "📌 참고사항"));
   const ul = el("ul");
   DAY_NOTES.forEach(function (n) { ul.append(el("li", "", n)); });
   tips.append(ul);
-  tipBox.append(tips);
-  root.append(tipBox);
+  card.append(tips);
+  root.append(card);
+}
+
+function renderDay(root) {
+  const nowOffset = currentDayOffset();
+  renderDayOverview(root, nowOffset);
+  renderDayWindows(root, nowOffset);
+  renderDayNotes(root);
 }
 
 /* ===== ROUTER ===== */
