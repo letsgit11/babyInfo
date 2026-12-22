@@ -80,7 +80,11 @@
   .scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); }
   .daybar { position: relative; display: flex; height: 18px; border-radius: 6px; overflow: hidden; margin: 6px 0 4px; }
   .daybar span { display: block; height: 100%; }
-  .daybar .nowline { top: 0; height: 18px; }
+  .daywrap { position: relative; padding-top: 16px; margin: 4px 0; }
+  .daynow { position: absolute; top: 12px; bottom: -4px; width: 4px; margin-left: -2px; background: #00c853;
+    border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); z-index: 2; }
+  .daynow-label { position: absolute; top: -4px; transform: translateX(-50%); font-size: 11px; font-weight: 700;
+    color: #00a844; white-space: nowrap; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; color: var(--sub); margin: 6px 0 2px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
   .slot { display: flex; gap: 10px; padding: 9px 8px; border-left: 4px solid var(--line); margin: 6px 0; border-radius: 6px; }
@@ -637,13 +641,13 @@ const DAY_TYPES = {
 };
 const DAY_WINDOWS = [
   { name: "8시", s: "08:00", e: "08:59", t: "feed", title: "기상 · 세수 · 200ml",
-    flow: ["200ml", "30분 소화(세워 안기)", "놀이", "깬 지 1시간 15분부터 재우기"] },
+    flow: ["기저귀", "세수", "200ml", "30분 소화(세워 안기)", "놀이", "깬 지 1시간 15분부터 재우기"] },
   { name: "11~12시", s: "11:00", e: "12:59", t: "feed", title: "160ml",
-    flow: ["160ml", "30분 소화", "동적 놀이: 터미타임 등", "깬 지 1시간 15분부터 재우기"] },
+    flow: ["기저귀", "160ml", "30분 소화", "동적 놀이: 터미타임 등", "깬 지 1시간 15분부터 재우기"] },
   { name: "2~3시", s: "14:00", e: "15:59", t: "feed", title: "160ml",
-    flow: ["160ml", "30분 소화", "놀이", "깬 지 1시간 15분부터 재우기"] },
+    flow: ["기저귀", "160ml", "30분 소화", "놀이", "깬 지 1시간 15분부터 재우기"] },
   { name: "4~5시", s: "16:00", e: "17:59", t: "feed", title: "160ml",
-    flow: ["160ml", "30분 소화", "정적 놀이: 동화책 읽기 등", "깬 지 1시간 15분부터 재우기"] },
+    flow: ["기저귀", "160ml", "30분 소화", "정적 놀이: 동화책 읽기 등", "깬 지 1시간 15분부터 재우기"] },
   { name: "7~8시", s: "19:00", e: "20:59", t: "feed", title: "막수 200ml",
     flow: ["200ml", "30분 소화", "재우기(어둡게, 백색소음, 속싸개)"] },
   { name: "새벽 2~3시", s: "02:00", e: "03:59", t: "nightCare", title: "울며 깨면 120ml",
@@ -651,10 +655,13 @@ const DAY_WINDOWS = [
   { name: "새벽 5~6시", s: "05:00", e: "06:59", t: "nightCare", title: "깨면 기저귀 먼저 → 쪽쪽이로 달래기",
     flow: ["기저귀", "쪽쪽이·안아서 달래기", "강한 울음이 계속되면 120ml → 재우기"] }
 ];
+const DAY_WAKE_FLOW = ["기저귀", "먹기", "30분 소화", "놀이", "깬 지 1시간 15분부터 재우기"];
+const DAY_SHORT_NAP = "낮잠을 30~40분만 자고 깨면 바로 먹이지 말고, 쪽쪽이를 물리고 토닥여 다시 재우기. 다시 잠들지 않으면 위 순서대로 이어가기";
 const DAY_NOTES = [
   "시간대는 범위예요. '2~3시'는 14:00~15:59 사이 아무 때나예요",
   "낮잠을 30분 자든 2~3시간 자든, 그 시간대 안에서 깨면 그때 먹이면 돼요. 수유 사이는 2시간 이상 두기",
-  "수유 뒤 흐름은 항상 같게: 먹기 → 30분 소화 → 놀이 → 깬 지 1시간 15분부터 재우기",
+  "낮잠에서 깨면 항상 같은 순서: 기저귀 → 먹기 → 30분 소화 → 놀이 → 깬 지 1시간 15분부터 재우기",
+  "낮잠을 짧게 자고 깼을 땐 쪽쪽이 물리고 토닥여 다시 재우기가 먼저. 수유 시간대가 아니면 특히",
   "새벽(특히 5~6시)엔 울어도 안아서 달래기를 먼저. 안아서 재우면 다시 잠들 확률이 높음",
   "눕혀 안는 자세를 싫어하면 부모 어깨에 머리를 올리고 세워 안아 재우기. 잠들면 등을 대고 눕히기",
   "하루 수유량 약 1,000~1,120ml(새벽 수유 횟수에 따라). 950ml를 넘는 날이 계속되면 소아과와 상담",
@@ -1014,7 +1021,7 @@ function legendItem(color, label) {
 function renderDayOverview(root, nowOffset) {
   const card = el("section", "card");
   card.append(el("h2", "", "하루 24시간 시간표"));
-  card.append(el("div", "range", "시간대는 범위예요. 낮잠 길이에 따라 그 안에서 자유롭게. 주황 세로선이 지금이에요."));
+  card.append(el("div", "range", "시간대는 범위예요. 낮잠 길이에 따라 그 안에서 자유롭게. 초록 세로선이 지금이에요."));
   const bar = el("div", "daybar");
   DAY_BACKGROUND.forEach(function (seg) {
     const range = backgroundRange(seg);
@@ -1032,10 +1039,13 @@ function renderDayOverview(root, nowOffset) {
     span.title = win.name + " " + win.title;
     bar.append(span);
   });
-  const nowLine = el("div", "nowline");
-  nowLine.style.left = percentOfDay(nowOffset);
-  bar.append(nowLine);
-  card.append(bar);
+  const wrap = el("div", "daywrap");
+  const marker = el("div", "daynow");
+  marker.style.left = percentOfDay(nowOffset);
+  const markerLabel = el("div", "daynow-label", "▼ 지금");
+  markerLabel.style.left = percentOfDay(nowOffset);
+  wrap.append(markerLabel, bar, marker);
+  card.append(wrap);
   const scale = el("div", "scale");
   ["08시", "14시", "20시", "02시", "08시"].forEach(function (label) { scale.append(el("span", "", label)); });
   card.append(scale);
@@ -1043,6 +1053,11 @@ function renderDayOverview(root, nowOffset) {
   Object.keys(DAY_TYPES).forEach(function (key) { legend.append(legendItem(DAY_TYPES[key].color, DAY_TYPES[key].label)); });
   DAY_BACKGROUND.forEach(function (seg) { legend.append(legendItem(seg.color, seg.label)); });
   card.append(legend);
+  const flowBox = el("div", "tips");
+  flowBox.append(el("strong", "", "😴 낮잠에서 깼을 때"));
+  flowBox.append(el("div", "", DAY_WAKE_FLOW.join(" → ")));
+  flowBox.append(el("div", "flow", DAY_SHORT_NAP));
+  card.append(flowBox);
   root.append(card);
 }
 
@@ -1078,7 +1093,7 @@ function renderDayWindows(root, nowOffset) {
     if (next) {
       // After the bedtime feed and between night windows the gap is night sleep.
       const isNightGap = win.t === "nightCare" || windowRange(next).start >= minutesFromDayStart("20:00");
-      card.append(el("div", "between", isNightGap ? "↓ 밤잠" : "↓ 낮잠·놀이 (아기 리듬대로)"));
+      card.append(el("div", "between", isNightGap ? "↓ 밤잠" : "↓ 낮잠 (짧게 깨면 쪽쪽이 물리고 다시 재우기)"));
     }
   });
   root.append(card);
